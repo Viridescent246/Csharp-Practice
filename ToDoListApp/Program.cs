@@ -27,6 +27,10 @@ static void AddTask(Dictionary<string, int> tasks)
     {
         Console.WriteLine("Invalid input, the task cannot be null or whitespace");
     }
+    else if (newTask.Contains('|'))
+    {
+        Console.WriteLine("Task cannot contain the | character");
+    }
     else
     {
         if (tasks.ContainsKey(newTask))
@@ -69,6 +73,41 @@ static void ListTasks(Dictionary<string, int> tasks)
     
 }
 
+static void SaveList(Dictionary<string, int> tasks)
+{
+    List<string> lines = new List<string>();
+
+    foreach(var task in tasks)
+    {
+        lines.Add(string.Join("|", task.Key, task.Value));
+    }
+    File.WriteAllLines("tasks.txt", lines);
+}
+
+static Dictionary<string, int> LoadList()
+{
+    Dictionary<string, int> tasks = new Dictionary<string, int>();
+    if (File.Exists("tasks.txt"))
+    {
+        string[] loaded = File.ReadAllLines("tasks.txt");
+        string[] split;
+        foreach (var item in loaded)
+        {
+            split = item.Split('|');
+            if (split.Length == 2)
+            {
+                tasks.Add(split[0], int.Parse(split[1]));
+            }
+            
+        }
+        return tasks;
+    }
+    else
+    {
+        return tasks;
+    }
+}
+
 static void MarkTaskAsDone(Dictionary<string, int> tasks)
 {
     Console.WriteLine($"Enter task to be marked as done");
@@ -102,7 +141,8 @@ static void RemoveTask(Dictionary<string, int> tasks)
     }
 }
 
-Dictionary<string, int> tasks = new Dictionary<string, int>();
+Dictionary<string, int> tasks = LoadList();
+
 
 int choice = Menu();
 while (choice != 5)
@@ -126,3 +166,4 @@ while (choice != 5)
     choice = Menu();   
 }
 Console.WriteLine("BYE!!!");
+SaveList(tasks);
