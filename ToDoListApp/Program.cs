@@ -1,4 +1,6 @@
-﻿static int Menu()
+﻿using System.Globalization;
+
+static int Menu()
 {
     Console.WriteLine("----------------------------------------------");
     Console.WriteLine("----------------------------------------------");
@@ -8,12 +10,11 @@
     Console.WriteLine("4. Remove a task");
     Console.WriteLine("5. Quit");
 
-    Console.WriteLine("Enter your desired operation (1-5)");
-    int choice = int.Parse(Console.ReadLine());
+    
+    int choice = ReadInt("Enter your desired operation (1-5)");
     while (choice > 5 || choice < 1)
-    {
-        Console.WriteLine("Invalid input! Enter your desired operation (1-5)");
-        choice = int.Parse(Console.ReadLine());
+    {    
+        choice = ReadInt("Invalid input! Enter your desired operation (1-5)");
     }
 
     return choice;
@@ -87,6 +88,7 @@ static void SaveList(Dictionary<string, int> tasks)
 static Dictionary<string, int> LoadList()
 {
     Dictionary<string, int> tasks = new Dictionary<string, int>();
+    int num;
     if (File.Exists("tasks.txt"))
     {
         string[] loaded = File.ReadAllLines("tasks.txt");
@@ -94,9 +96,26 @@ static Dictionary<string, int> LoadList()
         foreach (var item in loaded)
         {
             split = item.Split('|');
+            
             if (split.Length == 2)
             {
-                tasks.Add(split[0], int.Parse(split[1]));
+                if (!int.TryParse(split[1], out num))
+                {
+                    Console.WriteLine($"{split[1]} is not a valid integer\nThis task is not valid to be used in this session.");
+                }
+                else
+                {
+                    if (num!=0 && num != 1)
+                    {
+                        Console.WriteLine($"{split[1]} is a valid integer but not in the valid range (0-1)\nThis task is not valid to be used in this session and will be deleted once you choose the quit operation.");
+                    }
+                    else
+                    {
+                        tasks.Add(split[0], num);
+                    }
+                    
+                }      
+                      
             }
             
         }
@@ -108,6 +127,18 @@ static Dictionary<string, int> LoadList()
     }
 }
 
+static int ReadInt(string prompt)
+{
+    Console.WriteLine(prompt); 
+    
+    int num;
+    while (!int.TryParse(Console.ReadLine(), out num))
+    {
+        Console.WriteLine($"Invalid input! {prompt} (valid whole number)");
+    }
+    
+    return num;
+}
 static void MarkTaskAsDone(Dictionary<string, int> tasks)
 {
     Console.WriteLine($"Enter task to be marked as done");

@@ -1,0 +1,6 @@
+Pee|0
+Leave home|0
+Collect food|0
+Run|0
+walk the dog|0
+garden|2
