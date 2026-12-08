@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿const string TasksFileName = "tasks.txt";
+const int incomplete = 0;
+const int complete = 1;
 
 static int Menu()
 {
@@ -40,7 +42,7 @@ static void AddTask(Dictionary<string, int> tasks)
         }
         else
         {
-            tasks.Add(newTask, 0);
+            tasks.Add(newTask, incomplete);
             Console.WriteLine("This task was added to the to do list");
         }
     }    
@@ -55,15 +57,15 @@ static void ListTasks(Dictionary<string, int> tasks)
     {
         Console.WriteLine("List is empty");
     }
-    else if (tasks.Count>0)
+    else
     {
         foreach (var task in tasks)
         {
-            if (task.Value == 0)
+            if (task.Value == incomplete)
             {
                 status = " ";
             }
-            else if (task.Value == 1)
+            else if (task.Value == complete)
             {
                 status = "x";
             }
@@ -82,22 +84,22 @@ static void SaveList(Dictionary<string, int> tasks)
     {
         lines.Add(string.Join("|", task.Key, task.Value));
     }
-    File.WriteAllLines("tasks.txt", lines);
+    File.WriteAllLines(TasksFileName, lines);
 }
 
 static Dictionary<string, int> LoadList()
 {
     Dictionary<string, int> tasks = new Dictionary<string, int>();
     int num;
-    if (File.Exists("tasks.txt"))
+    if (File.Exists(TasksFileName))
     {
-        string[] loaded = File.ReadAllLines("tasks.txt");
+        string[] loaded = File.ReadAllLines(TasksFileName);
         string[] split;
         foreach (var item in loaded)
         {
             split = item.Split('|');
             
-            if (split.Length == 2)
+            if (split.Length == 2 && !int.TryParse(split[1], out num))
             {
                 if (!int.TryParse(split[1], out num))
                 {
@@ -105,7 +107,7 @@ static Dictionary<string, int> LoadList()
                 }
                 else
                 {
-                    if (num!=0 && num != 1)
+                    if (num!=incomplete && num != complete)
                     {
                         Console.WriteLine($"{split[1]} is a valid integer but not in the valid range (0-1)\nThis task is not valid to be used in this session and will be deleted once you choose the quit operation.");
                     }
@@ -119,12 +121,9 @@ static Dictionary<string, int> LoadList()
             }
             
         }
-        return tasks;
     }
-    else
-    {
-        return tasks;
-    }
+    
+    return tasks;
 }
 
 static int ReadInt(string prompt)
@@ -150,7 +149,7 @@ static void MarkTaskAsDone(Dictionary<string, int> tasks)
     }
     else
     {
-        tasks[task] = 1;
+        tasks[task] = complete;
         Console.WriteLine($"Task: {task}\nMarked as done ");
     }
 
