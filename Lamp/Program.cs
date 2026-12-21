@@ -1,4 +1,4 @@
-﻿Lamp kitchen = new Lamp();
+﻿Lamp kitchen = new Lamp("Kitchen");
 Lamp bedroom = new Lamp("Bedroom");
 
 Console.WriteLine(kitchen.Room);

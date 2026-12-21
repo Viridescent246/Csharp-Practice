@@ -99,7 +99,7 @@ static Dictionary<string, int> LoadList()
         {
             split = item.Split('|');
             
-            if (split.Length == 2 && !int.TryParse(split[1], out num))
+            if (split.Length == 2)
             {
                 if (!int.TryParse(split[1], out num))
                 {

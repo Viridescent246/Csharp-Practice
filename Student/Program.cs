@@ -10,7 +10,6 @@ Console.WriteLine(Student.Counter);
 
 class Student
 {
-    private string name;
     private int grade;
     public static int counter;
     private int id;
@@ -49,7 +48,7 @@ class Student
 
     public override string ToString()
     {
-        return "#"+ID+" "+name+": "+ grade;
+        return "#"+ID+" "+Name+": "+ grade;
     }
 
 }
